@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="app_name">Hanafuda</string>
+    <string name="action_settings">Configurações</string>
+    <string name="clique_start">Iniciar</string>
+    <string name="score">Pontos: </string>
+    <string name="turnplayer">Jogador começa</string>
+    <string name="turncomputer">Computador começa</string>
+    <string name="ok">OK</string>
+    <string name="title_activity_show_winner">Vencedor</string>
+    <string name="hello_world">Olá mundo!</string>
+    <string name="winner">Vencedor</string>
+    <string name="pc">Computador</string>
+    <string name="player">Jogador</string>
+    <string name="vs">VS</string>
+    <string name="continuar">Continuar</string>
+    <string name="cinquenta">50</string>
+    <string name="dez">10</string>
+    <string name="Faixa">Faixa</string>
+    <string name="zero">00</string>
+    <string name="title_activity_test">Teste</string>
+    <string name="title_activity_winner">Vencedor</string>
+    <string name="sair">X</string>
+    <string name="oponente">Escolha o oponente</string>
+    <string name="show">Ver</string>
+    <string name="descart">Colocar na mesa</string>
+    <string name="combine">Combinar</string>
+
+</resources>

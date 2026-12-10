@@ -1,0 +1,6 @@
+# Template de configuração do banco PostgreSQL do backend amews
+# Copie este arquivo para amews.properties (fora do controle de versão) e preencha as credenciais reais.
+db.servidor=localhost
+db.base=amews
+db.usuario=amews
+db.senha=CHANGE_ME
