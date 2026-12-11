@@ -15,7 +15,7 @@ Este documento descreve como iniciar o emulador Android, compilar, instalar, exe
 - **AVDs (Emuladores):**
   `medium_phone` e `small_phone`
 - **APK de debug gerado:**
-  `Android\app\build\outputs\apk\debug\app-debug.apk`
+  `android\app\build\outputs\apk\debug\app-debug.apk`
 
 > **Dica:** para facilitar os comandos no PowerShell, você pode definir atalhos na sessão atual:
 > ```powershell
@@ -51,16 +51,16 @@ Abra um **PowerShell** (ou o terminal integrado do VS Code) e execute um dos com
 
 ## 2. Compilar o aplicativo (Debug)
 
-No diretório `Android/`:
+No diretório `android/`:
 
 ```powershell
-cd c:\Git\dal\hanafuda\Android
+cd c:\Git\dal\hanafuda\android
 $env:JAVA_HOME = 'C:\Users\eduar\AppData\Local\Programs\jdk-17\jdk-17.0.21.1+2'
 $env:ANDROID_HOME = 'C:\Users\eduar\AppData\Local\Android\Sdk'
 .\gradlew.bat assembleDebug
 ```
 
-O APK será gerado em `Android\app\build\outputs\apk\debug\app-debug.apk`.
+O APK será gerado em `android\app\build\outputs\apk\debug\app-debug.apk`.
 
 ---
 
@@ -70,7 +70,7 @@ O APK será gerado em `Android\app\build\outputs\apk\debug\app-debug.apk`.
 
 ```powershell
 $adb = 'C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe'
-& $adb install -r 'c:\Git\dal\hanafuda\Android\app\build\outputs\apk\debug\app-debug.apk'
+& $adb install -r 'c:\Git\dal\hanafuda\android\app\build\outputs\apk\debug\app-debug.apk'
 & $adb shell am start -n br.gpca.hanafuda.android/.MainActivity
 ```
 
@@ -78,14 +78,14 @@ $adb = 'C:\Users\eduar\AppData\Local\Android\Sdk\platform-tools\adb.exe'
 
 ```powershell
 & 'C:\Users\eduar\AppData\AndroidCLI\android.exe' run `
-  --apks='c:\Git\dal\hanafuda\Android\app\build\outputs\apk\debug\app-debug.apk' `
+  --apks='c:\Git\dal\hanafuda\android\app\build\outputs\apk\debug\app-debug.apk' `
   --device=emulator-5554
 ```
 
 ### Fluxo rápido de desenvolvimento (recompilar + reinstalar + abrir)
 
 ```powershell
-cd c:\Git\dal\hanafuda\Android
+cd c:\Git\dal\hanafuda\android
 $env:JAVA_HOME = 'C:\Users\eduar\AppData\Local\Programs\jdk-17\jdk-17.0.21.1+2'
 $env:ANDROID_HOME = 'C:\Users\eduar\AppData\Local\Android\Sdk'
 $adb = "$env:ANDROID_HOME\platform-tools\adb.exe"
@@ -114,7 +114,7 @@ Ou via `android` CLI:
 
 ```powershell
 & 'C:\Users\eduar\AppData\AndroidCLI\android.exe' run --debug `
-  --apks='c:\Git\dal\hanafuda\Android\app\build\outputs\apk\debug\app-debug.apk' `
+  --apks='c:\Git\dal\hanafuda\android\app\build\outputs\apk\debug\app-debug.apk' `
   --device=emulator-5554
 ```
 
@@ -141,7 +141,7 @@ Ou via `android` CLI:
      ]
    }
    ```
-3. Coloque seus breakpoints nos arquivos `.java` em `Android/app/src/main/java/` e pressione **F5** selecionando **Attach to Hanafuda (Android)**.
+3. Coloque seus breakpoints nos arquivos `.java` em `android/app/src/main/java/` e pressione **F5** selecionando **Attach to Hanafuda (Android)**.
 
 ### 4.3 Acompanhar logs em tempo real (`logcat`)
 

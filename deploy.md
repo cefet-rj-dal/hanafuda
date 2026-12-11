@@ -9,8 +9,8 @@ Este documento descreve o procedimento padrão para gerar uma nova versão assin
 O projeto segue o stack unificado com o Sim Evolution:
 
 - **JDK 17:** `C:\Users\eduar\AppData\Local\Programs\jdk-17\jdk-17.0.21.1+2`
-- **Gradle Wrapper:** `8.11.1` (`Android/gradle/wrapper/gradle-wrapper.properties`)
-- **Android Gradle Plugin (AGP):** `8.9.1` (`Android/build.gradle`)
+- **Gradle Wrapper:** `8.11.1` (`android/gradle/wrapper/gradle-wrapper.properties`)
+- **Android Gradle Plugin (AGP):** `8.9.1` (`android/build.gradle`)
 - **Android SDK:** `compileSdk 36`, `targetSdk 36` (Android 16), `minSdk 24` (Android 7.0)
 - **Assinatura:** **Assinatura de apps do Google Play** (*Play App Signing*) ativada. A keystore local atua como **chave de upload** e é mantida exclusivamente no repositório privado de credenciais (fora deste repositório público).
 
@@ -23,7 +23,7 @@ O projeto segue o stack unificado com o Sim Evolution:
 1. **Testar em modo debug no emulador / celular físico** (veja [debug.md](debug.md)), verificando especialmente:
    - Layout *edge-to-edge* (barras de status, recorte de câmera e barra de navegação no Android 15/16).
    - Partida completa até a tela de vencedor (`ShowWinner`).
-2. **Incrementar a versão** em `Android/app/build.gradle`:
+2. **Incrementar a versão** em `android/app/build.gradle`:
    - `versionCode`: número inteiro estritamente maior que a versão anterior enviada ao Play Console (ex.: `300` → `301`).
    - `versionName`: versão legível para o usuário (ex.: `'3.0.0'` → `'3.0.1'`).
 
@@ -41,10 +41,10 @@ defaultConfig {
 
 ## 3. Gerar o Android App Bundle (`.aab`) assinado
 
-No PowerShell, a partir da pasta `Android/`, informe o caminho da chave de upload (no repositório privado) e as credenciais via propriedades `-P`:
+No PowerShell, a partir da pasta `android/`, informe o caminho da chave de upload (no repositório privado) e as credenciais via propriedades `-P`:
 
 ```powershell
-cd c:\Git\dal\hanafuda\Android
+cd c:\Git\dal\hanafuda\android
 $env:JAVA_HOME = 'C:\Users\eduar\AppData\Local\Programs\jdk-17\jdk-17.0.21.1+2'
 $env:ANDROID_HOME = 'C:\Users\eduar\AppData\Local\Android\Sdk'
 
@@ -58,7 +58,7 @@ $env:ANDROID_HOME = 'C:\Users\eduar\AppData\Local\Android\Sdk'
 O pacote assinado será gerado em:
 
 ```text
-Android\app\build\outputs\bundle\release\app-release.aab
+android\app\build\outputs\bundle\release\app-release.aab
 ```
 
 ### Validação rápida do pacote gerado
@@ -67,10 +67,10 @@ Opcionalmente, confirme a assinatura e os metadados antes do upload:
 
 ```powershell
 # Verificar assinatura do AAB
-jarsigner -verify Android\app\build\outputs\bundle\release\app-release.aab
+jarsigner -verify android\app\build\outputs\bundle\release\app-release.aab
 
 # Conferir versionCode, versionName e targetSdkVersion no manifesto mesclado
-Select-String -Path Android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml -Pattern "versionCode|versionName|targetSdkVersion|minSdkVersion"
+Select-String -Path android\app\build\intermediates\merged_manifests\release\processReleaseManifest\AndroidManifest.xml -Pattern "versionCode|versionName|targetSdkVersion|minSdkVersion"
 ```
 
 ---
@@ -80,7 +80,7 @@ Select-String -Path Android\app\build\intermediates\merged_manifests\release\pro
 1. Acesse o **Google Play Console** e abra o aplicativo **Hanafuda** (`br.gpca.hanafuda.android`).
 2. No menu lateral, vá em **Testar e lançar** → **Produção** → **Criar nova versão**.
 3. Em **Pacotes de apps**, faça o upload de:
-   `Android\app\build\outputs\bundle\release\app-release.aab`
+   `android\app\build\outputs\bundle\release\app-release.aab`
 4. Verifique na tabela exibida pelo Play Console:
    - **Tipo:** `App bundle`
    - **SDK de destino:** `36`
@@ -107,4 +107,20 @@ Select-String -Path Android\app\build\intermediates\merged_manifests\release\pro
 
 ## 5. Notas sobre `gradle-wrapper.jar`
 
-O arquivo `.gitignore` da raiz ignora `*.jar`. Caso faça um clone limpo e `./gradlew.bat` acuse `ClassNotFoundException: org.gradle.wrapper.GradleWrapperMain`, garanta que `Android/gradle/wrapper/gradle-wrapper.jar` esteja presente (ou adicione `!Android/gradle/wrapper/gradle-wrapper.jar` no `.gitignore` se desejar versioná-lo).
+O arquivo `.gitignore` da raiz ignora `*.jar`. Caso faça um clone limpo e `./gradlew.bat` acuse `ClassNotFoundException: org.gradle.wrapper.GradleWrapperMain`, garanta que `android/gradle/wrapper/gradle-wrapper.jar` esteja presente (ou adicione `!android/gradle/wrapper/gradle-wrapper.jar` no `.gitignore` se desejar versioná-lo).
+
+---
+
+## 6. Deploy do Backend `amews` (Tomcat 10 — Ubuntu 24)
+
+O serviço web auxiliar (`tomcat/amews`, Jakarta EE 6.0 / Java 11) já tem o pacote limpo (sem credenciais) em `tomcat/deploy/amews.war`.
+
+### Subir no servidor Ubuntu 24 com Tomcat 10
+1. Copie `tomcat/deploy/amews.war` para `/var/lib/tomcat10/webapps/amews.war`.
+2. Após o Tomcat descompactar em `/var/lib/tomcat10/webapps/amews/`, copie o `amews.properties` do repositório privado para:
+   - `/var/lib/tomcat10/webapps/amews/WEB-INF/classes/amews.properties`, **ou**
+   - um caminho externo (ex.: `/etc/amews/amews.properties`) definindo a variável de ambiente `AMEWS_PROPERTIES=/etc/amews/amews.properties` (ou `-Damews.properties=/etc/amews/amews.properties`) no serviço do Tomcat 10.
+3. Reinicie o serviço se alterou o arquivo de propriedades:
+   ```bash
+   sudo systemctl restart tomcat10
+   ```
