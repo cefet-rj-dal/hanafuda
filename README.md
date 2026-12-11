@@ -138,13 +138,20 @@ hanafuda/
 
 ---
 
-## Desenvolvedores e Instituição
+## Desenvolvedores, Pesquisa e Instituição
 
-Projeto mantido pelo **Data Analytics Lab (DAL)** — **UFCIRJ** *(anteriormente GPCA — Grupo de Pesquisa em Ciência de Dados e Aplicações, CEFET/RJ)*:
+Projeto desenvolvido no **Data Analytics Lab (DAL) — UFCIRJ** *(anteriormente GPCA — CEFET/RJ)*.
 
-- **Coordenação:** Prof. Dr. **Eduardo Ogasawara** ([GitHub](https://github.com/eogasawara))
-- **Laboratório:** **Data Analytics Lab (DAL)** ([GitHub Organization](https://github.com/cefet-rj-dal))
-- **Desenvolvimento e Pesquisa:** pesquisadores e estudantes de iniciação científica, graduação e pós-graduação do DAL / GPCA ao longo das gerações do projeto.
+### Desenvolvimento do Aplicativo (Hanafuda / Amê)
+- **Desenvolvimento inicial:** Ana Beatriz Cruz, Sabrina Serique, Leonardo Preuss e Eduardo Ogasawara.
+- **Evolução e versões posteriores:** Gabriel Neves Maia e Giovanni Alves.
+- **Avaliação de estratégias de IA (TCC — Tsuki):** Ana Carolina Sá Coelho da Silva.
+
+### Pesquisa Científica e Publicações
+- **Artigo no ACM SAC 2015 (*Amê*):** coautoria dos pesquisadores e professores **João Quadros**, **Uéverton Souza**, **Angélica Ogasawara**, **Eduardo Bezerra** e **Eduardo Ogasawara** — DOI: [`10.1145/2695664.2695734`](https://doi.org/10.1145/2695664.2695734).
+
+### Laboratório
+- **Data Analytics Lab (DAL):** [GitHub Organization (`cefet-rj-dal`)](https://github.com/cefet-rj-dal) · Coordenação: Prof. Dr. **Eduardo Ogasawara** ([GitHub](https://github.com/eogasawara)).
 
 ---
 
