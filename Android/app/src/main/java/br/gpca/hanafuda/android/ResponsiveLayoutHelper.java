@@ -7,6 +7,7 @@ import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowInsets;
+import android.view.WindowMetrics;
 import android.widget.Button;
 import android.widget.GridView;
 import android.widget.ImageButton;
@@ -65,6 +66,23 @@ public final class ResponsiveLayoutHelper {
         return dm;
     }
 
+    /**
+     * Retorna {largura, altura} úteis já descontando barras do sistema e recorte de câmera
+     * (evita estouro e corte da mesa em Android 15/16 com edge-to-edge obrigatório).
+     */
+    private static int[] getUsableScreenSize(Activity activity, DisplayMetrics dm) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            WindowMetrics wm = activity.getWindowManager().getCurrentWindowMetrics();
+            android.graphics.Rect bounds = wm.getBounds();
+            android.graphics.Insets sys = wm.getWindowInsets().getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            int w = Math.max(1, bounds.width() - sys.left - sys.right);
+            int h = Math.max(1, bounds.height() - sys.top - sys.bottom);
+            return new int[]{w, h};
+        }
+        return new int[]{dm.widthPixels, dm.heightPixels};
+    }
+
     private static int dp(DisplayMetrics dm, float valueDp) {
         return Math.max(1, Math.round(valueDp * dm.density));
     }
@@ -92,8 +110,9 @@ public final class ResponsiveLayoutHelper {
      */
     public static void applyOpponentLayout(Activity activity) {
         DisplayMetrics dm = getMetrics(activity);
-        int screenW = dm.widthPixels;
-        int screenH = dm.heightPixels;
+        int[] usableSize = getUsableScreenSize(activity, dm);
+        int screenW = usableSize[0];
+        int screenH = usableSize[1];
         int sidePad = Math.round(screenW * 0.05f);
         int topPad = Math.round(screenH * 0.06f);
         int bottomPad = Math.round(screenH * 0.04f);
@@ -180,8 +199,9 @@ public final class ResponsiveLayoutHelper {
      */
     public static GameCardMetrics applyGameLayout(Activity activity) {
         DisplayMetrics dm = getMetrics(activity);
-        int screenW = dm.widthPixels;
-        int screenH = dm.heightPixels;
+        int[] usableSize = getUsableScreenSize(activity, dm);
+        int screenW = usableSize[0];
+        int screenH = usableSize[1];
 
         int hPad = Math.round(screenW * 0.015f);
         int vPad = Math.round(screenH * 0.015f);
@@ -285,7 +305,12 @@ public final class ResponsiveLayoutHelper {
 
         // Área central: Mesa (76%) + Coluna lateral Baralho/Descarte (24%)
         View centerArea = activity.findViewById(R.id.linearh);
-        setHeight(centerArea, centerH);
+        if (centerArea != null && centerArea.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams clp = (LinearLayout.LayoutParams) centerArea.getLayoutParams();
+            clp.height = 0;
+            clp.weight = 1f;
+            centerArea.setLayoutParams(clp);
+        }
 
         int tableW = Math.round(usableW * 0.76f);
         int sideW = usableW - tableW;
@@ -309,7 +334,7 @@ public final class ResponsiveLayoutHelper {
         if (tableGrid != null) {
             ViewGroup.LayoutParams lp = tableGrid.getLayoutParams();
             lp.width = tableW;
-            lp.height = centerH;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
             tableGrid.setLayoutParams(lp);
             tableGrid.setPadding(tablePad, tablePad, tablePad, tablePad);
             tableGrid.setNumColumns(tableCols);
@@ -322,7 +347,7 @@ public final class ResponsiveLayoutHelper {
         if (sideColumn != null) {
             ViewGroup.LayoutParams lp = sideColumn.getLayoutParams();
             lp.width = sideW;
-            lp.height = centerH;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
             sideColumn.setLayoutParams(lp);
             sideColumn.setPadding(tablePad, tablePad, tablePad, tablePad);
         }
@@ -367,8 +392,9 @@ public final class ResponsiveLayoutHelper {
      */
     public static void applyWinnerLayout(Activity activity) {
         DisplayMetrics dm = getMetrics(activity);
-        int screenW = dm.widthPixels;
-        int screenH = dm.heightPixels;
+        int[] usableSize = getUsableScreenSize(activity, dm);
+        int screenW = usableSize[0];
+        int screenH = usableSize[1];
         int sidePad = Math.round(screenW * 0.06f);
         int topPad = Math.round(screenH * 0.14f);
         int bottomPad = Math.round(screenH * 0.04f);
