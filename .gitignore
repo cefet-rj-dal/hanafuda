@@ -5,6 +5,7 @@
 
 # Package Files #
 *.jar
+!android/gradle/wrapper/gradle-wrapper.jar
 *.war
 !tomcat/deploy/*.war
 *.ear
