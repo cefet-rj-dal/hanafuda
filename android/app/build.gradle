@@ -10,8 +10,8 @@ android {
         applicationId "br.gpca.hanafuda.android"
         minSdk 24
         targetSdk 36
-        versionCode 301
-        versionName '3.0.1'
+        versionCode 302
+        versionName '3.1.0'
         resourceConfigurations += ['pt', 'pt-rBR']
     }
 
