@@ -175,14 +175,25 @@ public final class ResponsiveLayoutHelper {
             imgOpp.setLayoutParams(lp);
         }
 
-        // Nome do algoritmo do oponente
+        // Linha com nome do avatar e botão de info dos algoritmos
+        View infoRow = activity.findViewById(R.id.opponentInfoRow);
+        if (infoRow != null && infoRow.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) infoRow.getLayoutParams();
+            lp.topMargin = Math.round(screenH * 0.015f);
+            infoRow.setLayoutParams(lp);
+        }
         TextView tvAlgorithm = (TextView) activity.findViewById(R.id.tvAlgorithm);
         if (tvAlgorithm != null) {
-            float algoTextPx = clamp(Math.round(screenW * 0.044f), dp(dm, 13), dp(dm, 22));
+            float algoTextPx = clamp(Math.round(screenW * 0.052f), dp(dm, 15), dp(dm, 24));
             tvAlgorithm.setTextSize(TypedValue.COMPLEX_UNIT_PX, algoTextPx);
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tvAlgorithm.getLayoutParams();
-            lp.topMargin = Math.round(screenH * 0.015f);
-            tvAlgorithm.setLayoutParams(lp);
+        }
+        ImageButton btAlgoInfo = (ImageButton) activity.findViewById(R.id.btAlgorithmInfo);
+        if (btAlgoInfo != null) {
+            int infoSize = clamp(Math.round(screenW * 0.10f), dp(dm, 38), dp(dm, 52));
+            ViewGroup.LayoutParams lp = btAlgoInfo.getLayoutParams();
+            lp.width = infoSize;
+            lp.height = infoSize;
+            btAlgoInfo.setLayoutParams(lp);
         }
 
         // Botão "INICIAR"

@@ -27,6 +27,8 @@
     <string name="descart">Colocar na mesa</string>
     <string name="combine">Combinar</string>
     <string name="algorithm_label">Algoritmo: %s</string>
+    <string name="opponents_algorithms_title">Oponentes e Algoritmos</string>
+    <string name="opponents_algorithms_desc">Ver mapeamento de algoritmos</string>
     <string name="cannot_discard_matching_family">Há carta da mesma família na mesa: você precisa casar.</string>
 
 </resources>

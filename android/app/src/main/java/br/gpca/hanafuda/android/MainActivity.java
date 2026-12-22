@@ -60,7 +60,7 @@ public class MainActivity extends Activity {
 
     public TextView tvAlgorithm;
 
-    public ImageButton btback,btnext;
+    public ImageButton btback,btnext,btAlgorithmInfo;
 
     public Button btstart;
 
@@ -69,6 +69,24 @@ public class MainActivity extends Activity {
     public int[] images = {R.drawable.chibimaker1, R.drawable.chibimaker2, R.drawable.chibimaker3,
             R.drawable.chibimaker4, R.drawable.chibimaker5, R.drawable.chibimaker6,
             R.drawable.chibimaker7, R.drawable.chibimaker8, R.drawable.chibimaker9, R.drawable.chibimaker10};
+
+    public static final String[] AVATAR_NAMES = {
+            "Sakura", "Kitsune", "Ninja", "Samurai", "Geisha",
+            "Ronin", "Shogun", "Monk", "Tengu", "Dragon"
+    };
+
+    private static final Constants.PlayerTypes[] AVATAR_ALGORITHMS = {
+            Constants.PlayerTypes.Greedy,
+            Constants.PlayerTypes.DefensiveGreedyPlayer,
+            Constants.PlayerTypes.ShikoGreedyPlayer,
+            Constants.PlayerTypes.NanatanGreedyPlayer,
+            Constants.PlayerTypes.ShikoNanatanGreedyPlayer,
+            Constants.PlayerTypes.AdaptiveGreedyPlayer,
+            Constants.PlayerTypes.ExpectiMinimaxPlayer,
+            Constants.PlayerTypes.YakuExpectiMinimaxPlayer,
+            Constants.PlayerTypes.MctsPlayer,
+            Constants.PlayerTypes.IsMctsPlayer
+    };
 
 /*
 
@@ -84,8 +102,17 @@ public class MainActivity extends Activity {
         tvAlgorithm = (TextView) findViewById(R.id.tvAlgorithm);
         btback = (ImageButton) findViewById(R.id.btback);
         btnext = (ImageButton) findViewById(R.id.btnext);
+        btAlgorithmInfo = (ImageButton) findViewById(R.id.btAlgorithmInfo);
         imageOpp.setImageResource(images[currentImage]);
         catchOpponent(currentImage);
+
+        if (btAlgorithmInfo != null) {
+            btAlgorithmInfo.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View arg0) {
+                    showAlgorithmsMappingDialog();
+                }
+            });
+        }
 
 
         btstart = (Button) findViewById(R.id.btstartGame);
@@ -720,51 +747,29 @@ public class MainActivity extends Activity {
 
     //LoadScreen - Imagem do oponente e set Algoritmo
     public void catchOpponent(int currentImage){
-        switch (currentImage){
-            case 0:
-                setOpponent(Constants.PlayerTypes.Greedy);
-                setImageOpp(0);
-                break;
-            case 1:
-                setOpponent(Constants.PlayerTypes.DefensiveGreedyPlayer);
-                setImageOpp(1);
-                break;
-            case 2:
-                setOpponent(Constants.PlayerTypes.ShikoGreedyPlayer);
-                setImageOpp(2);
-                break;
-            case 3:
-                setOpponent(Constants.PlayerTypes.NanatanGreedyPlayer);
-                setImageOpp(3);
-                break;
-            case 4:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
-                setImageOpp(4);
-                break;
-            case 5:
-                setOpponent(Constants.PlayerTypes.AdaptiveGreedyPlayer);
-                setImageOpp(5);
-                break;
-            case 6:
-                setOpponent(Constants.PlayerTypes.ExpectiMinimaxPlayer);
-                setImageOpp(6);
-                break;
-            case 7:
-                setOpponent(Constants.PlayerTypes.YakuExpectiMinimaxPlayer);
-                setImageOpp(7);
-                break;
-            case 8:
-                setOpponent(Constants.PlayerTypes.MctsPlayer);
-                setImageOpp(8);
-                break;
-            case 9:
-                setOpponent(Constants.PlayerTypes.IsMctsPlayer);
-                setImageOpp(9);
-                break;
-        }
+        int idx = (currentImage >= 0 && currentImage < AVATAR_ALGORITHMS.length) ? currentImage : 0;
+        setOpponent(AVATAR_ALGORITHMS[idx]);
+        setImageOpp(idx);
         if (tvAlgorithm != null) {
-            tvAlgorithm.setText(getString(R.string.algorithm_label, getAlgorithmDisplayName(getOpponent())));
+            tvAlgorithm.setText(AVATAR_NAMES[idx]);
         }
+    }
+
+    private void showAlgorithmsMappingDialog() {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < AVATAR_NAMES.length; i++) {
+            if (i > 0) {
+                sb.append("\n");
+            }
+            sb.append(AVATAR_NAMES[i])
+              .append("  →  ")
+              .append(getAlgorithmDisplayName(AVATAR_ALGORITHMS[i]));
+        }
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle(R.string.opponents_algorithms_title)
+                .setMessage(sb.toString())
+                .setPositiveButton(R.string.ok, null)
+                .show();
     }
 
     private String getAlgorithmDisplayName(Constants.PlayerTypes playerType) {
