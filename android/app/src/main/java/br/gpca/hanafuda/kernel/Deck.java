@@ -30,7 +30,7 @@ public class Deck extends CardPack {
 
     public void transferCardsTo(CardPack destin, int numCards) {
         for (int i = 0; i < numCards; i++)
-            destin.moveCard(destin, removeCard());
+            destin.addCard(removeCard());
     }
 
     private void quickSort(int[] vet, int start, int end) {
