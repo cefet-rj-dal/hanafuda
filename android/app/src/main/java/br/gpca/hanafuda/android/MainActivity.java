@@ -71,8 +71,8 @@ public class MainActivity extends Activity {
             R.drawable.chibimaker7, R.drawable.chibimaker8, R.drawable.chibimaker9, R.drawable.chibimaker10};
 
     public static final String[] AVATAR_NAMES = {
-            "Sakura", "Kitsune", "Ninja", "Samurai", "Geisha",
-            "Ronin", "Shogun", "Monk", "Tengu", "Dragon"
+            "Yuki", "Kenji", "Haruka", "Takeshi", "Sakura",
+            "Kaito", "Akane", "Satoshi", "Hana", "Hiroshi"
     };
 
     private static final Constants.PlayerTypes[] AVATAR_ALGORITHMS = {
