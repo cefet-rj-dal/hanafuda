@@ -129,6 +129,7 @@ public class GameController {
     public Table table = new Table();
     public Deck deck = new Deck();
 
+    private static int lastOya = -1;
     private int oya = -1;
     //public int currentPlayer = -1;
     public Player currentPlayer = null;
@@ -462,11 +463,12 @@ public class GameController {
     }
 
     private void determineOya(Player player1, Player player2) {
-        //oya = player1.ID;
-        Card card1 = deck.getCardByIndex(deck.getCardsSize() - 1);
-        Card card2 = deck.getCardByIndex(deck.getCardsSize() - 2);
-
-        oya = (card1.family < card2.family) ? player1.ID : player2.ID;
+        if (lastOya == -1) {
+            oya = new java.util.Random().nextBoolean() ? player1.ID : player2.ID;
+        } else {
+            oya = (lastOya == player1.ID) ? player2.ID : player1.ID;
+        }
+        lastOya = oya;
     }
 
     //Deprecated
