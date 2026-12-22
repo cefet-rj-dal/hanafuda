@@ -26,5 +26,7 @@
     <string name="show">Ver</string>
     <string name="descart">Colocar na mesa</string>
     <string name="combine">Combinar</string>
+    <string name="algorithm_label">Algoritmo: %s</string>
+    <string name="cannot_discard_matching_family">Há carta da mesma família na mesa: você precisa casar.</string>
 
 </resources>

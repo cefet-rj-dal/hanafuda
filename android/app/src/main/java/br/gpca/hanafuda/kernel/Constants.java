@@ -17,7 +17,12 @@ public class Constants {
         ExpectiMinimaxPlayer,
         ShikoGreedyPlayer,
         NanatanGreedyPlayer,
-        ShikoNanatanGreedyPlayer;
+        ShikoNanatanGreedyPlayer,
+        DefensiveGreedyPlayer,
+        AdaptiveGreedyPlayer,
+        YakuExpectiMinimaxPlayer,
+        MctsPlayer,
+        IsMctsPlayer;
     }
 
 

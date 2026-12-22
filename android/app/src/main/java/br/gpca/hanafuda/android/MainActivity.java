@@ -58,6 +58,8 @@ public class MainActivity extends Activity {
 
     public ImageView imageOpp;
 
+    public TextView tvAlgorithm;
+
     public ImageButton btback,btnext;
 
     public Button btstart;
@@ -79,6 +81,7 @@ public class MainActivity extends Activity {
         ResponsiveLayoutHelper.applyOpponentLayout(this);
 
         imageOpp = (ImageView) findViewById(R.id.imgopp);
+        tvAlgorithm = (TextView) findViewById(R.id.tvAlgorithm);
         btback = (ImageButton) findViewById(R.id.btback);
         btnext = (ImageButton) findViewById(R.id.btnext);
         imageOpp.setImageResource(images[currentImage]);
@@ -264,8 +267,7 @@ public class MainActivity extends Activity {
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
                 cardMesa = (Card) lv.getItemAtPosition(position);
                 if (game.currentPlayer.ID == auxP.ID && game.canMatchHandTable(auxP) && currentState == GameStates.MatchHandTable
-                        && cardPlayerOn) {
-                    cardPlayerOn = false;
+                        && cardPlayerOn && cardPlayer != null && auxP.hand.contains(cardPlayer)) {
                     functionHandTable(game, auxP, cardPlayer, cardMesa, ad2, lv2, lv, ad, auxC,
                             adEarnedPlayerKo, lvEarnedPlayerKo, adEarnedPlayerTan, lvEarnedPlayerTan,
                             adEarnedPlayerTane, lvEarnedPlayerTane, adEarnedPlayerKasu, lvEarnedPlayerKasu);
@@ -289,21 +291,28 @@ public class MainActivity extends Activity {
             /*@TargetApi(Build.VERSION_CODES.HONEYCOMB)
             @SuppressLint("NewApi")*/
             public void onItemClick(AdapterView<?> parent, View v, int position, long id) {
-
-                cardPlayer = (Card) lv2.getItemAtPosition(position);
-                if(currentState == GameStates.MatchHandTable){
-                    cardPlayerOn = true;
+                if (game.currentPlayer.ID != auxP.ID) {
+                    return;
                 }
-                zoneOn = true;
-                if (game.currentPlayer.ID == auxP.ID && currentState == GameStates.LeaveOnTable) {
-                    game.leaveOnTable(auxP, cardPlayer);
-                    lv2.setAdapter(ad2);
-                    lv2.invalidate();
+                if (currentState == GameStates.MatchHandTable) {
+                    cardPlayer = (Card) lv2.getItemAtPosition(position);
+                    cardPlayerOn = true;
+                    zoneOn = true;
+                } else if (currentState == GameStates.LeaveOnTable) {
+                    cardPlayer = (Card) lv2.getItemAtPosition(position);
+                    if (cardPlayer != null && auxP.hand.contains(cardPlayer)) {
+                        game.leaveOnTable(auxP, cardPlayer);
+                        cardPlayer = null;
+                        cardPlayerOn = false;
+                        zoneOn = false;
+                        lv2.setAdapter(ad2);
+                        lv2.invalidate();
 
-                    lv.setAdapter(ad);
-                    lv.invalidate();
-                    currentState = GameStates.MatchDeckTable;
-                    clickOn = true;
+                        lv.setAdapter(ad);
+                        lv.invalidate();
+                        currentState = GameStates.MatchDeckTable;
+                        clickOn = true;
+                    }
                 }
             }
         });
@@ -312,8 +321,20 @@ public class MainActivity extends Activity {
         zone.setOnClickListener(new View.OnClickListener() {
 
             public void onClick(View arg0) {
-                if (currentState == GameStates.MatchHandTable && cardPlayer != null && zoneOn) {
+                if (game.currentPlayer.ID == auxP.ID && currentState == GameStates.MatchHandTable
+                        && cardPlayer != null && zoneOn && auxP.hand.contains(cardPlayer)) {
+                    if (game.canMatchCardWithTable(cardPlayer)) {
+                        toast = Toast.makeText(getApplicationContext(),
+                                getString(R.string.cannot_discard_matching_family), Toast.LENGTH_SHORT);
+                        toast.setGravity(Gravity.CENTER, 0, 0);
+                        toast.show();
+                        return;
+                    }
                     game.leaveOnTable(auxP, cardPlayer);
+                    cardPlayer = null;
+                    cardPlayerOn = false;
+                    zoneOn = false;
+
                     //Atualizar mao jogador
                     lv2.setAdapter(ad2);
                     lv2.invalidate();
@@ -325,7 +346,6 @@ public class MainActivity extends Activity {
                     currentState = GameStates.MatchDeckTable;
                     clickOn = true;
                 }
-                zoneOn = false;
             }
         });
 
@@ -395,6 +415,13 @@ public class MainActivity extends Activity {
                             final ArrayAdapter adEarnedComputerKo, final GridView lvEarnedComputerKo, final ArrayAdapter adEarnedComputerTan, final GridView lvEarnedComputerTan,
                             final ArrayAdapter adEarnedComputerTane, final GridView lvEarnedComputerTane, final ArrayAdapter adEarnedComputerKasu, final GridView lvEarnedComputerKasu) {
 
+        cardPlayer = null;
+        cardMesa = null;
+        cardPlayerOn = false;
+        zoneOn = false;
+        deckClick = false;
+        clickOn = false;
+
         if (game.currentPlayer.ID == auxC.ID) {
             toast = Toast.makeText(getApplicationContext(), "Vez do computador", Toast.LENGTH_LONG);
                     toast.setGravity(Gravity.CENTER, 0, 0);
@@ -431,6 +458,11 @@ public class MainActivity extends Activity {
                                   ArrayAdapter adEarnedPlayerKo, GridView lvEarnedPlayerKo, ArrayAdapter adEarnedPlayerTan, GridView lvEarnedPlayerTan, ArrayAdapter adEarnedPlayerTane, GridView lvEarnedPlayerTane, ArrayAdapter adEarnedPlayerKasu, GridView lvEarnedPlayerKasu) {
 
         if (game.matchCards(human, cardPlayer, cardMesa) == Constants.ErrorList.Success) {
+            this.cardPlayer = null;
+            this.cardMesa = null;
+            this.cardPlayerOn = false;
+            this.zoneOn = false;
+
             lv2.setAdapter(ad2);
             lv2.invalidate();
 
@@ -465,6 +497,8 @@ public class MainActivity extends Activity {
                                   ArrayAdapter adEarnedPlayerKo, GridView lvEarnedPlayerKo, ArrayAdapter adEarnedPlayerTan, GridView lvEarnedPlayerTan, ArrayAdapter adEarnedPlayerTane, GridView lvEarnedPlayerTane, ArrayAdapter adEarnedPlayerKasu, GridView lvEarnedPlayerKasu) {
         if (game.canMatchDeckTable(deckCard)) {
             if (game.matchDeckCards(human, deckCard, cardMesa) == Constants.ErrorList.Success) {
+                this.cardMesa = null;
+                this.deckClick = false;
                 lv.setAdapter(ad);
                 lv.invalidate();
 
@@ -688,45 +722,78 @@ public class MainActivity extends Activity {
     public void catchOpponent(int currentImage){
         switch (currentImage){
             case 0:
-                setOpponent(Constants.PlayerTypes.RandomPlayer);
+                setOpponent(Constants.PlayerTypes.Greedy);
                 setImageOpp(0);
                 break;
             case 1:
-                setOpponent(Constants.PlayerTypes.Greedy);
+                setOpponent(Constants.PlayerTypes.DefensiveGreedyPlayer);
                 setImageOpp(1);
                 break;
             case 2:
-                setOpponent(Constants.PlayerTypes.ExpectiMinimaxPlayer);
+                setOpponent(Constants.PlayerTypes.ShikoGreedyPlayer);
                 setImageOpp(2);
                 break;
             case 3:
-                setOpponent(Constants.PlayerTypes.ShikoGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.NanatanGreedyPlayer);
                 setImageOpp(3);
                 break;
             case 4:
-                setOpponent(Constants.PlayerTypes.NanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
                 setImageOpp(4);
                 break;
             case 5:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.AdaptiveGreedyPlayer);
                 setImageOpp(5);
                 break;
             case 6:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.ExpectiMinimaxPlayer);
                 setImageOpp(6);
                 break;
             case 7:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.YakuExpectiMinimaxPlayer);
                 setImageOpp(7);
                 break;
             case 8:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.MctsPlayer);
                 setImageOpp(8);
                 break;
             case 9:
-                setOpponent(Constants.PlayerTypes.ShikoNanatanGreedyPlayer);
+                setOpponent(Constants.PlayerTypes.IsMctsPlayer);
                 setImageOpp(9);
                 break;
+        }
+        if (tvAlgorithm != null) {
+            tvAlgorithm.setText(getString(R.string.algorithm_label, getAlgorithmDisplayName(getOpponent())));
+        }
+    }
+
+    private String getAlgorithmDisplayName(Constants.PlayerTypes playerType) {
+        if (playerType == null) return "";
+        switch (playerType) {
+            case RandomPlayer:
+                return "Random";
+            case Greedy:
+                return "Greedy";
+            case DefensiveGreedyPlayer:
+                return "Defensive-Greedy";
+            case ShikoGreedyPlayer:
+                return "Shiko-Greedy";
+            case NanatanGreedyPlayer:
+                return "Nanatan-Greedy";
+            case ShikoNanatanGreedyPlayer:
+                return "Shiko-Nanatan-Greedy";
+            case AdaptiveGreedyPlayer:
+                return "Adaptive-Greedy";
+            case ExpectiMinimaxPlayer:
+                return "Expecti-Minimax";
+            case YakuExpectiMinimaxPlayer:
+                return "Yaku-ExpectiMinimax";
+            case MctsPlayer:
+                return "MCTS";
+            case IsMctsPlayer:
+                return "IS-MCTS";
+            default:
+                return playerType.name();
         }
     }
 

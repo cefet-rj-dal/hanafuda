@@ -4,12 +4,17 @@ import java.util.ArrayList;
 
 import br.gpca.hanafuda.kernel.Enums.ErrorList;
 import br.gpca.hanafuda.kernel.Enums.GameStates;
+import br.gpca.hanafuda.players.AdaptiveGreedyPlayer;
+import br.gpca.hanafuda.players.DefensiveGreedyPlayer;
 import br.gpca.hanafuda.players.ExpectiMinimaxPlayer;
 import br.gpca.hanafuda.players.GreedyPlayer;
+import br.gpca.hanafuda.players.IsMctsPlayer;
+import br.gpca.hanafuda.players.MctsPlayer;
 import br.gpca.hanafuda.players.RandomPlayer;
 import br.gpca.hanafuda.players.ShikoGreedyPlayer;
 import br.gpca.hanafuda.players.NanatanGreedyPlayer;
 import br.gpca.hanafuda.players.ShikoNanatanGreedyPlayer;
+import br.gpca.hanafuda.players.YakuExpectiMinimaxPlayer;
 
 
 public class GameController {
@@ -323,6 +328,46 @@ public class GameController {
                 System.out.println("game: "+player[1].game);
                 System.out.println("name: "+player[1].name);
                 break;
+
+            case DefensiveGreedyPlayer:
+                player[1] = new DefensiveGreedyPlayer(this);
+                player[1].ID = 1;
+                player[1].type = playerType2;
+                player[1].game = this;
+                player[1].name = "Defensive-Greedy";
+                break;
+
+            case AdaptiveGreedyPlayer:
+                player[1] = new AdaptiveGreedyPlayer(this);
+                player[1].ID = 1;
+                player[1].type = playerType2;
+                player[1].game = this;
+                player[1].name = "Adaptive-Greedy";
+                break;
+
+            case YakuExpectiMinimaxPlayer:
+                player[1] = new YakuExpectiMinimaxPlayer(this);
+                player[1].ID = 1;
+                player[1].type = playerType2;
+                player[1].game = this;
+                player[1].name = "Yaku-ExpectiMinimax";
+                break;
+
+            case MctsPlayer:
+                player[1] = new MctsPlayer(this);
+                player[1].ID = 1;
+                player[1].type = playerType2;
+                player[1].game = this;
+                player[1].name = "MCTS";
+                break;
+
+            case IsMctsPlayer:
+                player[1] = new IsMctsPlayer(this);
+                player[1].ID = 1;
+                player[1].type = playerType2;
+                player[1].game = this;
+                player[1].name = "IS-MCTS";
+                break;
         }
     }
 
@@ -336,6 +381,7 @@ public class GameController {
     {
         if (handCard == null || tableCard == null) return Constants.ErrorList.NullCard;
         if (player.ID != currentPlayer.ID) return Constants.ErrorList.WrongPlayer;
+        if (!player.hand.contains(handCard) || !table.contains(tableCard)) return Constants.ErrorList.CardMismatch;
         if (!canMatchFromHand(handCard, tableCard)) return Constants.ErrorList.CardMismatch;
 
         player.hand.moveCard(player.earnedCards, handCard);
@@ -348,9 +394,11 @@ public class GameController {
     {
         if (deckCard == null || tableCard == null) return Constants.ErrorList.NullCard;
         if (player.ID != currentPlayer.ID) return Constants.ErrorList.WrongPlayer;
+        if (deckCard != this.deckCard || !table.contains(tableCard)) return Constants.ErrorList.CardMismatch;
         if (!canMatchFromDeck(deckCard, tableCard)) return Constants.ErrorList.CardMismatch;
 
-        player.hand.moveCard(player.earnedCards, deckCard);
+        player.earnedCards.addCard(deckCard);
+        this.deckCard = null;
         table.moveCard(player.earnedCards, tableCard);
 
         return Constants.ErrorList.Success;
@@ -377,6 +425,15 @@ public class GameController {
             for (int j = 0; j < tableSize; j++)
                 if (canMatch(handCard, table.getCardByIndex(j)))
                     return true;
+        }
+        return false;
+    }
+
+    public boolean canMatchCardWithTable(Card handCard) {
+        if (handCard == null) return false;
+        for (int i = 0; i < table.getCardsSize(); i++) {
+            if (canMatchFromHand(handCard, table.getCardByIndex(i)))
+                return true;
         }
         return false;
     }
@@ -415,9 +472,13 @@ public class GameController {
     //Deprecated
     public void leaveOnTable(Player player, Card card) {
         if (card == null) return;
-        if (player.hand.contains(card))
+        if (player.hand.contains(card)) {
             player.hand.removeCard(card);
-        table.addCard(card);
+            table.addCard(card);
+        } else if (card == this.deckCard) {
+            this.deckCard = null;
+            table.addCard(card);
+        }
     }
 
     public Card removeFromTable(Card card) {
@@ -479,9 +540,14 @@ public class GameController {
             return ErrorList.NullCard;
 
         if (handCard != null && tableCard == null) {
+            if (!currentPlayer.hand.contains(handCard))
+                return ErrorList.CardNotFound;
             currentPlayer.hand.moveCard(table, handCard);
             return ErrorList.Success;
         }
+
+        if (!currentPlayer.hand.contains(handCard) || !table.contains(tableCard))
+            return ErrorList.CardNotFound;
 
         if (!canMatch(handCard, tableCard))
             return ErrorList.CardMismatch;
@@ -502,6 +568,8 @@ public class GameController {
     public ErrorList leaveDeckCardOnTable(Card deckCard) {
 
         if (deckCard == null) return ErrorList.NullCard;
+        if (deckCard != this.deckCard) return ErrorList.CardNotFound;
+        this.deckCard = null;
         table.addCard(deckCard);
         return ErrorList.Success;
     }
@@ -550,9 +618,11 @@ public class GameController {
 
     public ErrorList matchDeckTable(Card deckCard, Card tableCard) {
         if (deckCard == null || tableCard == null) return ErrorList.NullCard;
+        if (deckCard != this.deckCard || !table.contains(tableCard)) return ErrorList.CardNotFound;
         if (!canMatchFromDeck(deckCard, tableCard)) return ErrorList.CardMismatch;
 
-        currentPlayer.hand.moveCard(currentPlayer.earnedCards, deckCard);
+        currentPlayer.earnedCards.addCard(deckCard);
+        this.deckCard = null;
         table.moveCard(currentPlayer.earnedCards, tableCard);
 
         return ErrorList.Success;

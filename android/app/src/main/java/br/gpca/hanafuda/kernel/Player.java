@@ -113,14 +113,18 @@ public class Player {
     }
 
     protected void earnCards(Card handCard, Card tableCard) {
-        if (handCard != null && tableCard != null && game.canMatchFromHand(handCard, tableCard)) {
+        if (handCard != null && tableCard != null
+                && hand.contains(handCard) && game.table.contains(tableCard)
+                && game.canMatchFromHand(handCard, tableCard)) {
             earnedCards.addCard(hand.removeCard(handCard));
             earnedCards.addCard(game.removeFromTable(tableCard));
         }
     }
 
     protected void earnDeckCards(Card deckCard, Card tableCard) {
-        if (deckCard != null && tableCard != null && game.canMatchFromDeck(deckCard, tableCard)) {
+        if (deckCard != null && tableCard != null
+                && game.table.contains(tableCard)
+                && game.canMatchFromDeck(deckCard, tableCard)) {
             earnedCards.addCard(deckCard);
             earnedCards.addCard(game.removeFromTable(tableCard));
         }

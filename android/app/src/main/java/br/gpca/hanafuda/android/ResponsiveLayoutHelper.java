@@ -175,6 +175,16 @@ public final class ResponsiveLayoutHelper {
             imgOpp.setLayoutParams(lp);
         }
 
+        // Nome do algoritmo do oponente
+        TextView tvAlgorithm = (TextView) activity.findViewById(R.id.tvAlgorithm);
+        if (tvAlgorithm != null) {
+            float algoTextPx = clamp(Math.round(screenW * 0.044f), dp(dm, 13), dp(dm, 22));
+            tvAlgorithm.setTextSize(TypedValue.COMPLEX_UNIT_PX, algoTextPx);
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) tvAlgorithm.getLayoutParams();
+            lp.topMargin = Math.round(screenH * 0.015f);
+            tvAlgorithm.setLayoutParams(lp);
+        }
+
         // Botão "INICIAR"
         Button btStart = (Button) activity.findViewById(R.id.btstartGame);
         if (btStart != null) {

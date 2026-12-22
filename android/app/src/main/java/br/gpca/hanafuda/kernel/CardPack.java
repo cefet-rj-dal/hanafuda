@@ -41,7 +41,9 @@ public class CardPack {
     }
 
     public void moveCard(CardPack destin, Card card) {
-        destin.cards.add(removeCard(card));
+        if (card != null && cards.remove(card)) {
+            destin.cards.add(card);
+        }
     }
 
     public void clear() {

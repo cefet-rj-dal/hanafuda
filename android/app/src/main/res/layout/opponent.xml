@@ -60,6 +60,21 @@
             android:src="@android:drawable/ic_media_ff" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/tvAlgorithm"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:background="#B3000000"
+        android:gravity="center"
+        android:paddingLeft="14dp"
+        android:paddingTop="6dp"
+        android:paddingRight="14dp"
+        android:paddingBottom="6dp"
+        android:textColor="#FFFFFF"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
     <Button
         android:id="@+id/btstartGame"
         android:layout_width="match_parent"
